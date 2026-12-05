@@ -1,0 +1,2 @@
+si x>=2.50alors
+var_1=x*2/3;afficher(var_1)

@@ -1,0 +1,5 @@
+var x = 10;
+var taux = 2.5;
+si x >= 5 alors
+    afficher(x * taux);
+fin
