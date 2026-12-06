@@ -1,56 +1,68 @@
+
+
 # LUMI — Lexical Analyzer (Flex)
 
-**Author:** BERIMANA Alain David 
+**Author:** BERIMANA Alain David
 
 A lexical analyzer (scanner) for the small LUMI programming language, written with Flex.
-It reads a LUMI program on standard input and prints one line per token and one line per lexical error.
+It reads a LUMI program on standard input. For each token it prints one line, and for each
+lexical error one line. At the end it prints a summary: `--- BILAN ---` followed by one
+counter per token type.
 
 ---
 
-## 1. Project structure
+## 1. Repository layout
 
 ```
-BERIMANA/
-    lumi.l          <- the analyzer (Flex source)
-    rapport.pdf     <- the report
-    tests/
-        t01.lumi    <- test program
-        t01.attendu <- expected output, written by hand before running
-        ...
-        t09.lumi
-        t09.attendu
+BERIMANA_R1/
+    lumi.l              <- the analyzer (graded)
+    rapport.pdf         <- the report (graded)
+    tests/              <- tNN.lumi + tNN.attendu, t01 to t20 (graded)
+    README.md           <- this file
+    run_tests.sh        <- runs every test locally
+    rapport.pdf
 ```
 
-The `.obtenu` files created when the tests run are **not** part of the submission.
+**What to submit:** only `lumi.l`, `rapport.pdf` and `tests/`.
+The `.obtenu` files, `lumi.c` and `lumi` are generated, so they are not submitted.
+The Colab notebook builds the zip with `-x "*.obtenu"`.
+
+For the project, `rapport.pdf` 
 
 ---
 
-## 2. Build and run
+## 2. Build, run, test
 
-Build with **exactly** the imposed command:
+Build with command:
 
 ```bash
 flex -o lumi.c lumi.l && gcc lumi.c -o lumi
 ```
 
-Run it on a LUMI program:
+Run on a program:
 
 ```bash
 ./lumi < programme.lumi
 ```
 
-### In Google Colab
+Run every test:
 
-```python
-!apt-get -qq install -y flex > /dev/null      # Colab has no Flex: reinstall in every session
-%cd /content/BERIMANA
-!flex -o lumi.c lumi.l && gcc lumi.c -o lumi && echo "Compilation OK"
-!./lumi < exemple1.lumi
+```bash
+bash run_tests.sh
 ```
 
-- `%%writefile lumi.l` as the first line of a cell saves that cell into a file.
-- `!` runs a shell command.
-- `%cd` changes folder. `!cd` does not work: the change is lost on the next line.
+### In Google Colab
+Open the notebook and use **Runtime → Run all**.
+Colab deletes every file in `/content` when the session restarts, so run all the cells again after each restart.
+Compiling never creates the tests: they are written by the `%%writefile tests/...` cells.
+
+| Colab syntax          | Meaning                                                    |
+|-----------------------|------------------------------------------------------------|
+| `%%writefile f`       | Saves the **whole cell** into file `f`                     |
+| `%writefile` (one `%`)| Wrong: the rest of the cell runs as Python (`IndentationError`) |
+| `!cmd`                | Runs one shell command                                     |
+| `%%bash`              | The whole cell is a shell script                           |
+| `%cd dir`             | Changes folder (`!cd` does not last)                       |
 
 ---
 
@@ -59,139 +71,149 @@ Run it on a LUMI program:
 ```
 <line> <TYPE> <lexeme>
 <line> ERREUR <code> <lexeme>
+--- BILAN ---
+MOT_CLE n
+IDENT n
+ENTIER n
+REEL n
+CHAINE n
+OP_ARITH n
+OP_COMP n
+AFFECT n
+DELIM n
+ERREUR n
 ```
 
-- Fields are separated by **one single space**.
-- Line numbers start at 1.
-- The program prints nothing else: no prompt, no debug output, no accents in its messages.
-
-Example: `var taux = 2.5;` on line 2 gives:
-
-```
-2 MOT_CLE var
-2 IDENT taux
-2 AFFECT =
-2 REEL 2.5
-2 DELIM ;
-```
+- Fields are separated by one single space, and line numbers start at 1.
+- The program prints nothing else.
+- The 10 counters are always printed, in this exact order, even when they are 0.
 
 ---
 
-## 4. Tokens recognized (Part A)
+## 4. Rules, in file order
 
-| Type       | Flex pattern                                              | Examples               |
-|------------|-----------------------------------------------------------|------------------------|
-| `MOT_CLE`  | `"var"\|"si"\|"alors"\|"sinon"\|"fin"\|"tantque"\|"faire"\|"afficher"` | `var`, `tantque`       |
-| `IDENT`    | `{LETTRE}({LETTRE}\|{CHIFFRE}\|_)*`                        | `x`, `taux`, `sinonsi` |
-| `REEL`     | `{CHIFFRE}+"."{CHIFFRE}+`                                 | `3.14`, `10.0`         |
-| `ENTIER`   | `{CHIFFRE}+`                                              | `0`, `42`, `007`       |
-| `OP_COMP`  | `"=="\|"!="\|"<="\|">="\|"<"\|">"`                        | `<=`, `!=`             |
-| `AFFECT`   | `"="`                                                     | `=`                    |
-| `OP_ARITH` | `[-+*/]`                                                  | `+`, `-`, `*`, `/`     |
-| `DELIM`    | `[(),;]`                                                  | `(`, `)`, `,`, `;`     |
-| (ignored)  | `[ \t\r\n]+`                                              | spaces, tabs, newlines |
-| error      | `.` (last rule)                                           | `@`, `$`, `.` alone    |
+With `LETTRE [a-zA-Z]` and `CHIFFRE [0-9]`:
 
-with `LETTRE [a-zA-Z]` and `CHIFFRE [0-9]`.
-
----
-
-## 5. How the analyzer chooses a rule
-
-Flex applies two rules, in this order:
-
-1. **Longest match.** At each position, the rule that matches the most characters wins.
-   - `<=` gives one `OP_COMP`, not `<` then `=`.
-   - `3.14` gives one `REEL`, not `ENTIER 3`.
-   - `sinonsi` gives an `IDENT`: the IDENT rule matches 7 characters, the keyword `sinon` only 5.
-2. **First rule wins a tie.** When two rules match the same length, the one written first wins.
-   - `si` is matched by both the keyword rule and IDENT, with 2 characters each.
-   - The keywords are written **before** IDENT, so `si` is a `MOT_CLE`.
-   - In the reverse order, Flex warns `rule cannot be matched` and every keyword comes out as `IDENT`. This was tested.
-
-The catch-all rule `.` is written **last**, so it wins only when no other rule matches.
+| #  | Pattern | Result |
+|----|---------|--------|
+| 1  | `[(),;]` | `DELIM` |
+| 2  | `(?i:"var"\|"si"\|"alors"\|"sinon"\|"fin"\|"tantque"\|"faire"\|"afficher")` | `MOT_CLE` (E7: case-insensitive) |
+| 3  | `{LETTRE}({LETTRE}\|{CHIFFRE}\|_)*` | `IDENT`, or `ident_trop_long` if `yyleng > 16` |
+| 4  | `{CHIFFRE}+("."{CHIFFRE}+)?({LETTRE}\|_)({LETTRE}\|{CHIFFRE}\|_)*` | `nombre_mal_forme` |
+| 5  | `{CHIFFRE}+"."{CHIFFRE}+` | `REEL` |
+| 6  | `{CHIFFRE}+` | `ENTIER` |
+| 7  | `"=="\|"!="\|"<="\|">="\|"<"\|">"` | `OP_COMP` |
+| 8  | `"="` / `[-+*/]` | `AFFECT` / `OP_ARITH` |
+| 9  | `\"([^"\\\n]\|\\.)*\"` | `CHAINE` |
+| 10 | `\"([^"\\\n]\|\\.)*\\?` | `chaine_non_fermee` |
+| 11 | `"#"[^\n]*` | ignored (line comment) |
+| 12 | `"(*"` | enter state `COMMENTAIRE` |
+| 13 | `<COMMENTAIRE>` rules: `"(*"`, `"*)"`, text, `"*"`, `"("`, `\n`, `<<EOF>>` | nesting depth (E6), `commentaire_non_ferme` |
+| 14 | `[ \t\r\n]+` | ignored (blanks) |
+| 15 | `[\xC0-\xFF][\x80-\xBF]*` | `caractere_inconnu` (one UTF-8 character) |
+| 16 | `.` | `caractere_inconnu`, **always last** |
 
 ---
 
-## 6. Traps handled
+## 5. How Flex chooses, and the conflicts
 
-| Input        | Output                                         | Reason                                         |
-|--------------|------------------------------------------------|------------------------------------------------|
-| `2.`         | `ENTIER 2`, `ERREUR caractere_inconnu .`       | A real needs at least one digit after the point |
-| `.5`         | `ERREUR caractere_inconnu .`, `ENTIER 5`       | A real needs at least one digit before the point |
-| `3.14.15`    | `REEL 3.14`, `ERREUR ... .`, `ENTIER 15`       | Longest match, then scanning resumes            |
-| `===`        | `OP_COMP ==`, `AFFECT =`                       | Longest match, read from left to right          |
-| `<==>`       | `OP_COMP <=`, `AFFECT =`, `OP_COMP >`          | Same rule                                       |
-| `!` alone    | `ERREUR caractere_inconnu !`                   | Only `!=` exists in LUMI                        |
-| `_x`         | `ERREUR caractere_inconnu _`, `IDENT x`        | An identifier must start with a letter          |
-| `Var`, `SI`  | `IDENT`                                        | Keywords are lowercase only                     |
-| `si x>=2.50alors` | `si`, `x`, `>=`, `2.50`, `alors`          | Tokens are found even without spaces            |
+1. **Longest match first.** At each position, the rule matching the most characters wins.
+2. **Then the first rule written.** On a tie in length, the earlier rule wins.
 
-**Escaping the point.** In a Flex pattern, `.` means "any character". The real-number rule must use `"."` or `\.`.
-Without it, `3a4` and even `3 4` would be read as `REEL`. This was tested.
+| Conflict | Resolved by | Example |
+|----------|-------------|---------|
+| Keyword vs IDENT | **order**: keywords are written first | `si` → `MOT_CLE`. Reversed order gives `rule cannot be matched`. |
+| Keyword inside an identifier | longest match | `sinonsi`: 7 characters beat 5 → `IDENT` |
+| `nombre_mal_forme` vs `ENTIER` / `REEL` | longest match | `12abc` gives **one** error, not `ENTIER 12` + `IDENT abc` |
+| `CHAINE` vs `chaine_non_fermee` | longest match (the closing `"` adds 1) | `"abc"` → `CHAINE`; `"abc` → error |
+| `(*` vs `(`, `<=` vs `<`, `==` vs `=` | longest match | `(*` opens a comment |
+| `.` (unknown character) | written **last** | only wins when nothing else matches |
 
----
-
-## 7. Design choices
-
-The statement does not cover these two cases, so the analyzer makes the following choices:
-
-- **`\r` is ignored as a blank.** Files saved on Windows end each line with `\r\n`. Without this, every line would produce an error.
-- **An accented character such as `é` produces one error, not one error per byte.** In UTF-8, `é` takes two bytes. The rule `[\xC0-\xFF][\x80-\xBF]*` reads the whole character.
-
-Both rules can be removed without affecting anything else.
+**The point must be escaped** in `REEL`: written `"."`. A bare `.` means "any character",
+so `3a4` would become a `REEL`. This was tested.
 
 ---
 
-## 8. Skeleton notes (Flex catches)
+## 6. Comments with a Flex state
 
-- `%option noyywrap` is required. The imposed command has no `-lfl`, so without it the link step fails with `undefined reference to yywrap`.
-- `%option yylineno` makes Flex count lines itself in `yylineno`.
-- `main()` must be written in `lumi.l`, because there is no `-lfl` to provide one.
+- `%x COMMENTAIRE` declares an **exclusive** state. Inside it, only the `<COMMENTAIRE>` rules are active.
+- `"(*"` saves `yylineno` into `ligne_debut_commentaire`, then calls `BEGIN(COMMENTAIRE)`.
+- The `\n` read inside the comment still increase `yylineno`. That is why the line has to be saved at the start.
+- `<COMMENTAIRE><<EOF>>` prints `commentaire_non_ferme` with the **saved** line and the lexeme `(*`, then calls `yyterminate()`.
+
+---
+
+## 7. Extensions
+
+### E6: nested comments
+- `(* a (* b *) c *)` is a single comment.
+- A counter `profondeur` goes up at each `(*` and down at each `*)`. The analyzer goes back to `INITIAL` only when it reaches 0.
+- The text rule becomes `[^*(\n]+`, plus a rule for a lone `(`. Otherwise an inner `(*` would be swallowed as text.
+- **Conflict:** the base rule says "the first `*)` closes". On `(* un (* deux *) c`, the base analyzer prints `IDENT c`, while E6 reports `commentaire_non_ferme`.
+- **Limits:**
+  - strings are not read inside comments: `(* "*)" *)` closes at the first `*)` ;
+  - `(*)` opens a comment ;
+  - only the line of the outermost `(*` is reported.
+
+### E7: case-insensitive keywords
+- `SI`, `Si` and `si` are all `MOT_CLE`. Flex's `(?i:...)` matches each letter in both cases.
+- The lexeme is printed as written.
+- **Conflict:** t03 contained `Var` and `SI` as `IDENT`, so its expected output was updated.
+- `SINONSI` and `VARIABLE` stay `IDENT`, thanks to the longest match.
+- **Limits:** the lexeme is not normalized, and only ASCII letters are handled.
+
+---
+
+## 8. Tests (20 / 20 passing)
+
+Every `.attendu` file was written by hand, including the summary, and is compared with `diff`.
+
+| Test | What it checks |
+|------|----------------|
+| t01, t02 | `var x = 10;` and the full example 1 |
+| t03 | keywords vs identifiers: `sinonsi`, `finale`, `fin_`, plus `Var` and `SI` (E7) |
+| t04 | numbers: `007`, `2.`, `.5`, `3.14.15` |
+| t05 | operators written together: `===`, `<==>`, `!` alone, `x=-1` |
+| t06, t07 | unknown characters; empty lines and tabs (line numbers) |
+| t08 | tokens with no spaces: `2.50alors` gives `nombre_mal_forme` |
+| t09 | empty file: summary only, all counters at 0 |
+| t10, t11 | examples 2 and 3 from the statement |
+| t12 | comments: `#`, `(**)`, `(*)*)`, stars, a lone `*)` |
+| t13 | strings: `""`, `\"`, `\\`, `#` inside a string, two unclosed strings |
+| t14 | `12abc`, `3.5kg`, `7_`, `1.2.3a`, `2.x` (not malformed) |
+| t15 | identifier of 16 characters accepted, 17 rejected |
+| t16 | unclosed comment opened on line 2 |
+| t17, t18 | E6: normal nesting; trap: nesting never closed |
+| t19, t20 | E7: mixed case; trap: `SINONSI`, `sI`, `2SI` |
+
+---
+
+## 9. Design choices not covered by the statement
+
+- `\r` is ignored as a blank, so files saved on Windows work.
+- An accented character such as `é` produces **one** `caractere_inconnu` error, not one error per UTF-8 byte.
+
+---
+
+## 10. Known limits and possible improvements
+
+| Limit | Possible improvement |
+|-------|----------------------|
+| Only the line is reported, not the column | track the column in `YY_USER_ACTION` |
+| `99999999999999999999999` is accepted as an `ENTIER` | check overflow with `strtol` and `errno` |
+| Escapes are not checked (`"a\q"` is accepted) | add an `echappement_invalide` error |
+| No multi-line strings; strings ignored inside comments | a dedicated state for strings |
+| `nombre_mal_forme` swallows the whole word; an unclosed comment hides the rest of the file | finer error recovery |
+| ASCII letters only; the 16-character limit counts bytes | accept UTF-8 letters |
+| Tokens are only printed | `return` token codes for Bison, plus a symbol table |
+| No exponents, hexadecimal numbers or booleans | extensions E1, E2, E3 |
+
+---
+
+## 11. Flex and Colab traps met along the way
+
+- `%option noyywrap` and a `main()` written in `lumi.l` are required, because the imposed command has no `-lfl`.
 - In the rules section, a `/* comment */` must be **indented**. At column 0, Flex reads it as a pattern.
-- Every action calls `token(...)` or `erreur(...)`, so the output format is always the same.
-
----
-
-## 9. Tests
-
-| Test | What it checks                                                 |
-|------|----------------------------------------------------------------|
-| t01  | The statement's example: `var x = 10;`                         |
-| t02  | Full example 1 (step 6)                                        |
-| t03  | Keywords and identifiers: `Var`, `SI`, `sinonsi`, `finale`, `fin_`, `si2` |
-| t04  | Numbers: `007`, `2.`, `.5`, `3.14.15`, `x.5`                   |
-| t05  | Operators written together: `===`, `<==>`, `!` alone, `x=-1`   |
-| t06  | Unknown characters: `@ $ % _ ~ ? [ ] { } : & \| ^`             |
-| t07  | Empty lines and tabs, to check line numbers                    |
-| t08  | Tokens written with no spaces between them                     |
-| t09  | Empty file: no output                                          |
-
-Each `.attendu` file was written **by hand, before** running the analyzer.
-
-Run all the tests (Colab cell):
-
-```bash
-%%bash
-for f in tests/*.lumi; do
-    b=${f%.lumi}
-    ./lumi < $f > $b.obtenu
-    if diff -q $b.attendu $b.obtenu > /dev/null; then
-        echo "OK     $f"
-    else
-        echo "ECHEC  $f"
-    fi
-done
-```
-
-When a test fails, `diff tests/tNN.attendu tests/tNN.obtenu` shows the lines that differ.
-Then ask which one is wrong: the analyzer, or the expected output?
-
-**Current result: 9 / 9 tests OK.**
-
----
-
-## 10. Status and next steps
-
-- [x] Part A: keywords, identifiers, integers, reals, operators, delimiters, blanks, `caractere_inconnu`
-- [ ] Part B: strings (`CHAINE`), comments `#` and `(* ... *)`, errors `nombre_mal_forme`, `ident_trop_long`, `chaine_non_fermee`, `commentaire_non_ferme`, and the final `--- BILAN ---`
+- `flex-o` (missing space) gives `bash: flex-o: command not found`.
+- `%writefile` with one `%` gives an `IndentationError`: the test file was run as Python.
+- `\lstinline` cannot go inside `tabularx` in LaTeX: use a plain `tabular`.
