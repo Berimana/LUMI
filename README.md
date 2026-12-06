@@ -14,13 +14,77 @@ counter per token type.
 ## 1. Repository layout
 
 ```
-BERIMANA_R1/
-    lumi.l              <- the analyzer (graded)
-    rapport.pdf         <- the report (graded)
-    tests/              <- tNN.lumi + tNN.attendu, t01 to t20 (graded)
-    README.md           <- this file
-    run_tests.sh        <- runs every test locally
-    rapport.pdf
+.
+├── BERIMANA_R2
+│   ├── exemple1.lumi
+│   ├── exemple2.lumi
+│   ├── exemple3.lumi
+│   ├── lumi
+│   ├── lumi.c
+│   ├── lumi.l
+│   └── tests
+│       ├── t01.attendu
+│       ├── t01.lumi
+│       ├── t01.obtenu
+│       ├── t02.attendu
+│       ├── t02.lumi
+│       ├── t02.obtenu
+│       ├── t03.attendu
+│       ├── t03.lumi
+│       ├── t03.obtenu
+│       ├── t04.attendu
+│       ├── t04.lumi
+│       ├── t04.obtenu
+│       ├── t05.attendu
+│       ├── t05.lumi
+│       ├── t05.obtenu
+│       ├── t06.attendu
+│       ├── t06.lumi
+│       ├── t06.obtenu
+│       ├── t07.attendu
+│       ├── t07.lumi
+│       ├── t07.obtenu
+│       ├── t08.attendu
+│       ├── t08.lumi
+│       ├── t08.obtenu
+│       ├── t09.attendu
+│       ├── t09.lumi
+│       ├── t09.obtenu
+│       ├── t10.attendu
+│       ├── t10.lumi
+│       ├── t10.obtenu
+│       ├── t11.attendu
+│       ├── t11.lumi
+│       ├── t11.obtenu
+│       ├── t12.attendu
+│       ├── t12.lumi
+│       ├── t12.obtenu
+│       ├── t13.attendu
+│       ├── t13.lumi
+│       ├── t13.obtenu
+│       ├── t14.attendu
+│       ├── t14.lumi
+│       ├── t14.obtenu
+│       ├── t15.attendu
+│       ├── t15.lumi
+│       ├── t15.obtenu
+│       ├── t16.attendu
+│       ├── t16.lumi
+│       ├── t16.obtenu
+│       ├── t17.attendu
+│       ├── t17.lumi
+│       ├── t17.obtenu
+│       ├── t18.attendu
+│       ├── t18.lumi
+│       ├── t18.obtenu
+│       ├── t19.attendu
+│       ├── t19.lumi
+│       ├── t19.obtenu
+│       ├── t20.attendu
+│       ├── t20.lumi
+│       └── t20.obtenu
+├── LUMI.ipynb
+└── README.md
 ```
 
 **What to submit:** only `lumi.l`, `rapport.pdf` and `tests/`.
