@@ -507,7 +507,7 @@ char *yytext;
 #line 1 "lumi.l"
 #line 4 "lumi.l"
 /* ========================================================
-   Projet LUMI -- BERIMANA -- Etape 1 (partie A)
+   Projet LUMI -- BERIMANA_R1 -- (partie A)
    Compilation : flex -o lumi.c lumi.l && gcc lumi.c -o lumi
    Execution   : ./lumi < programme.lumi
    ======================================================== */

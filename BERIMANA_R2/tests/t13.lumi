@@ -1,0 +1,7 @@
+afficher("bonjour", "");
+s = "il dit \"oui\"";
+c = "C:\\dossier\\";
+t = "# pas un commentaire (* non plus *)";
+u = "abc\"
+v = "fin\
+w = "un" "deux"

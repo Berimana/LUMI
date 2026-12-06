@@ -1,0 +1,27 @@
+1 ERREUR nombre_mal_forme 2x
+1 ERREUR nombre_mal_forme 12abc
+1 ERREUR nombre_mal_forme 3.5kg
+1 ERREUR nombre_mal_forme 2.50alors
+1 ERREUR nombre_mal_forme 7_
+2 ENTIER 10
+2 REEL 3.14
+2 IDENT x2
+2 ENTIER 2
+2 ERREUR caractere_inconnu .
+2 REEL 1.2
+2 ERREUR caractere_inconnu .
+2 ERREUR nombre_mal_forme 3a
+2 ENTIER 2
+2 ERREUR caractere_inconnu .
+2 IDENT x
+--- BILAN ---
+MOT_CLE 0
+IDENT 2
+ENTIER 3
+REEL 2
+CHAINE 0
+OP_ARITH 0
+OP_COMP 0
+AFFECT 0
+DELIM 0
+ERREUR 9

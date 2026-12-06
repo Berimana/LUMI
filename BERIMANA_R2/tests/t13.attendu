@@ -1,0 +1,40 @@
+1 MOT_CLE afficher
+1 DELIM (
+1 CHAINE "bonjour"
+1 DELIM ,
+1 CHAINE ""
+1 DELIM )
+1 DELIM ;
+2 IDENT s
+2 AFFECT =
+2 CHAINE "il dit \"oui\""
+2 DELIM ;
+3 IDENT c
+3 AFFECT =
+3 CHAINE "C:\\dossier\\"
+3 DELIM ;
+4 IDENT t
+4 AFFECT =
+4 CHAINE "# pas un commentaire (* non plus *)"
+4 DELIM ;
+5 IDENT u
+5 AFFECT =
+5 ERREUR chaine_non_fermee "abc\"
+6 IDENT v
+6 AFFECT =
+6 ERREUR chaine_non_fermee "fin\
+7 IDENT w
+7 AFFECT =
+7 CHAINE "un"
+7 CHAINE "deux"
+--- BILAN ---
+MOT_CLE 1
+IDENT 6
+ENTIER 0
+REEL 0
+CHAINE 7
+OP_ARITH 0
+OP_COMP 0
+AFFECT 6
+DELIM 7
+ERREUR 2

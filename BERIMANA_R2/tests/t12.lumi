@@ -1,0 +1,9 @@
+x = 1; # commentaire ; var "pas une chaine
+# ligne entiere
+(* sur
+   plusieurs * lignes ** avec etoiles ( *)
+y (**) = 2;(*a*)z
+(*)*) fin
+*)
+# (* pas un debut
+(* # *) k

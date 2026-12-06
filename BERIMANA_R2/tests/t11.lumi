@@ -1,0 +1,6 @@
+var 2x = 3;
+var nom = "Lyon;
+var un_identificateur_bien_trop_long = 1;
+x = y @ 2;
+(* commentaire jamais ferme
+var z = 0;

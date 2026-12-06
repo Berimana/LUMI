@@ -1,0 +1,10 @@
+# calcul d'une somme
+var somme = 0;
+var i = 1;
+(* boucle principale :
+   on additionne les entiers de 1 a 10 *)
+tantque i <= 10 faire
+    somme = somme + i;
+    i = i + 1;
+fin
+afficher("Resultat : ", somme);

@@ -2,7 +2,7 @@
 %option yylineno
 %{
 /* ========================================================
-   Projet LUMI -- BERIMANA -- Etape 1 (partie A)
+   Projet LUMI -- BERIMANA_R1 -- (partie A)
    Compilation : flex -o lumi.c lumi.l && gcc lumi.c -o lumi
    Execution   : ./lumi < programme.lumi
    ======================================================== */

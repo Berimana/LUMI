@@ -1,0 +1,17 @@
+1 IDENT abcdefghijklmnop
+1 AFFECT =
+1 ERREUR ident_trop_long abcdefghijklmnopq
+1 DELIM ;
+2 ERREUR ident_trop_long A_tres_long_nom_de_variable_1
+3 ERREUR ident_trop_long sinonsinonsinonsi
+--- BILAN ---
+MOT_CLE 0
+IDENT 1
+ENTIER 0
+REEL 0
+CHAINE 0
+OP_ARITH 0
+OP_COMP 0
+AFFECT 1
+DELIM 1
+ERREUR 3

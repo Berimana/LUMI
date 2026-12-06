@@ -1,8 +1,0 @@
-3 MOT_CLE var
-3 IDENT x
-3 DELIM ;
-6 IDENT y
-6 AFFECT =
-6 ENTIER 2
-6 DELIM ;
-7 MOT_CLE fin

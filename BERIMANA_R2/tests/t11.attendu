@@ -1,0 +1,32 @@
+1 MOT_CLE var
+1 ERREUR nombre_mal_forme 2x
+1 AFFECT =
+1 ENTIER 3
+1 DELIM ;
+2 MOT_CLE var
+2 IDENT nom
+2 AFFECT =
+2 ERREUR chaine_non_fermee "Lyon;
+3 MOT_CLE var
+3 ERREUR ident_trop_long un_identificateur_bien_trop_long
+3 AFFECT =
+3 ENTIER 1
+3 DELIM ;
+4 IDENT x
+4 AFFECT =
+4 IDENT y
+4 ERREUR caractere_inconnu @
+4 ENTIER 2
+4 DELIM ;
+5 ERREUR commentaire_non_ferme (*
+--- BILAN ---
+MOT_CLE 3
+IDENT 3
+ENTIER 3
+REEL 0
+CHAINE 0
+OP_ARITH 0
+OP_COMP 0
+AFFECT 4
+DELIM 3
+ERREUR 5

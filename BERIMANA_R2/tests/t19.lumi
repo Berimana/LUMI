@@ -1,0 +1,2 @@
+SI x >= 1 ALORS afficher(x); Sinon VAR y = 2; FIN
+TantQue Faire AFFICHER

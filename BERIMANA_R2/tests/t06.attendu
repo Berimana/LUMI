@@ -1,0 +1,29 @@
+1 ERREUR caractere_inconnu @
+1 ERREUR caractere_inconnu $
+1 ERREUR caractere_inconnu %
+1 ERREUR caractere_inconnu _
+1 IDENT x
+1 ERREUR caractere_inconnu ~
+1 ERREUR caractere_inconnu ?
+1 ERREUR caractere_inconnu [
+1 ERREUR caractere_inconnu ]
+1 ERREUR caractere_inconnu {
+1 ERREUR caractere_inconnu }
+1 ERREUR caractere_inconnu :
+1 ERREUR caractere_inconnu &
+1 ERREUR caractere_inconnu |
+1 ERREUR caractere_inconnu ^
+2 IDENT a
+2 ERREUR caractere_inconnu @
+2 IDENT b
+--- BILAN ---
+MOT_CLE 0
+IDENT 3
+ENTIER 0
+REEL 0
+CHAINE 0
+OP_ARITH 0
+OP_COMP 0
+AFFECT 0
+DELIM 0
+ERREUR 15
